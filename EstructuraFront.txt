@@ -1,0 +1,189 @@
+sistema-clinica/
+├── Backend/                         # Django backend (ya creado)
+└── Frontend/                        # React frontend
+    ├── public/
+    │   ├── index.html
+    │   ├── favicon.ico
+    │   ├── logo192.png
+    │   ├── logo512.png
+    │   └── manifest.json
+    ├── src/
+    │   ├── components/              # Componentes reutilizables
+    │   │   ├── common/              # Componentes comunes
+    │   │   │   ├── Layout/
+    │   │   │   │   ├── Layout.jsx
+    │   │   │   │   ├── Header.jsx
+    │   │   │   │   ├── Sidebar.jsx
+    │   │   │   │   ├── Footer.jsx
+    │   │   │   │   └── Layout.module.css
+    │   │   │   ├── Forms/
+    │   │   │   │   ├── Input.jsx
+    │   │   │   │   ├── Select.jsx
+    │   │   │   │   ├── TextArea.jsx
+    │   │   │   │   ├── DatePicker.jsx
+    │   │   │   │   └── Forms.module.css
+    │   │   │   ├── UI/
+    │   │   │   │   ├── Button.jsx
+    │   │   │   │   ├── Modal.jsx
+    │   │   │   │   ├── Card.jsx
+    │   │   │   │   ├── Table.jsx
+    │   │   │   │   ├── Pagination.jsx
+    │   │   │   │   ├── Loading.jsx
+    │   │   │   │   ├── Alert.jsx
+    │   │   │   │   └── UI.module.css
+    │   │   │   └── Navigation/
+    │   │   │       ├── Breadcrumb.jsx
+    │   │   │       ├── TabNavigation.jsx
+    │   │   │       └── Navigation.module.css
+    │   │   │
+    │   │   ├── features/            # Componentes por funcionalidad
+    │   │   │   ├── authentication/
+    │   │   │   │   ├── LoginForm.jsx
+    │   │   │   │   ├── ProfileCard.jsx
+    │   │   │   │   ├── ChangePasswordForm.jsx
+    │   │   │   │   └── auth.module.css
+    │   │   │   ├── users/
+    │   │   │   │   ├── UserList.jsx
+    │   │   │   │   ├── UserForm.jsx
+    │   │   │   │   ├── UserCard.jsx
+    │   │   │   │   ├── UserFilters.jsx
+    │   │   │   │   └── users.module.css
+    │   │   │   ├── patients/        # Para futuras implementaciones
+    │   │   │   │   ├── PatientList.jsx
+    │   │   │   │   ├── PatientForm.jsx
+    │   │   │   │   ├── PatientCard.jsx
+    │   │   │   │   └── patients.module.css
+    │   │   │   ├── appointments/    # Para futuras implementaciones
+    │   │   │   │   ├── AppointmentList.jsx
+    │   │   │   │   ├── AppointmentForm.jsx
+    │   │   │   │   ├── Calendar.jsx
+    │   │   │   │   └── appointments.module.css
+    │   │   │   └── dashboard/
+    │   │   │       ├── DashboardStats.jsx
+    │   │   │       ├── RecentActivity.jsx
+    │   │   │       ├── QuickActions.jsx
+    │   │   │       └── dashboard.module.css
+    │   │   │
+    │   │   └── charts/              # Componentes de gráficos
+    │   │       ├── LineChart.jsx
+    │   │       ├── BarChart.jsx
+    │   │       ├── PieChart.jsx
+    │   │       └── charts.module.css
+    │   │
+    │   ├── pages/                   # Páginas principales
+    │   │   ├── auth/
+    │   │   │   ├── Login.jsx
+    │   │   │   ├── ForgotPassword.jsx
+    │   │   │   └── auth.module.css
+    │   │   ├── dashboard/
+    │   │   │   ├── Dashboard.jsx
+    │   │   │   └── dashboard.module.css
+    │   │   ├── users/
+    │   │   │   ├── UsersPage.jsx
+    │   │   │   ├── UserDetails.jsx
+    │   │   │   ├── CreateUser.jsx
+    │   │   │   └── EditUser.jsx
+    │   │   ├── patients/            # Para futuras implementaciones
+    │   │   │   ├── PatientsPage.jsx
+    │   │   │   ├── PatientDetails.jsx
+    │   │   │   ├── CreatePatient.jsx
+    │   │   │   └── EditPatient.jsx
+    │   │   ├── appointments/        # Para futuras implementaciones
+    │   │   │   ├── AppointmentsPage.jsx
+    │   │   │   ├── Calendar.jsx
+    │   │   │   └── CreateAppointment.jsx
+    │   │   ├── profile/
+    │   │   │   ├── Profile.jsx
+    │   │   │   ├── ChangePassword.jsx
+    │   │   │   └── profile.module.css
+    │   │   ├── settings/
+    │   │   │   ├── Settings.jsx
+    │   │   │   ├── ClinicSettings.jsx
+    │   │   │   ├── RolesPermissions.jsx
+    │   │   │   └── settings.module.css
+    │   │   └── NotFound.jsx
+    │   │
+    │   ├── services/               # Servicios para APIs
+    │   │   ├── api.js              # Configuración base de API
+    │   │   ├── auth.service.js     # Servicios de autenticación
+    │   │   ├── users.service.js    # Servicios de usuarios
+    │   │   ├── patients.service.js # Para futuras implementaciones
+    │   │   ├── appointments.service.js
+    │   │   └── interceptors.js     # Interceptores HTTP
+    │   │
+    │   ├── store/                  # Estado global (Redux/Zustand)
+    │   │   ├── index.js
+    │   │   ├── slices/
+    │   │   │   ├── authSlice.js
+    │   │   │   ├── usersSlice.js
+    │   │   │   ├── patientsSlice.js
+    │   │   │   ├── appointmentsSlice.js
+    │   │   │   └── uiSlice.js
+    │   │   └── middleware/
+    │   │       └── authMiddleware.js
+    │   │
+    │   ├── hooks/                  # Custom hooks
+    │   │   ├── useAuth.js
+    │   │   ├── useApi.js
+    │   │   ├── useLocalStorage.js
+    │   │   ├── useDebounce.js
+    │   │   ├── usePagination.js
+    │   │   └── usePermissions.js
+    │   │
+    │   ├── utils/                  # Utilidades y helpers
+    │   │   ├── constants.js        # Constantes del sistema
+    │   │   ├── helpers.js          # Funciones helper
+    │   │   ├── formatters.js       # Formateo de datos
+    │   │   ├── validators.js       # Validaciones
+    │   │   ├── permissions.js      # Lógica de permisos
+    │   │   └── dateUtils.js        # Utilidades de fecha
+    │   │
+    │   ├── contexts/               # React Contexts
+    │   │   ├── AuthContext.jsx
+    │   │   ├── ThemeContext.jsx
+    │   │   └── NotificationContext.jsx
+    │   │
+    │   ├── styles/                 # Estilos globales
+    │   │   ├── globals.css
+    │   │   ├── variables.css       # Variables CSS
+    │   │   ├── mixins.css          # Mixins CSS
+    │   │   ├── components.css      # Estilos de componentes
+    │   │   ├── responsive.css      # Media queries
+    │   │   └── themes/
+    │   │       ├── light.css
+    │   │       └── dark.css
+    │   │
+    │   ├── assets/                 # Recursos estáticos
+    │   │   ├── images/
+    │   │   │   ├── logo.svg
+    │   │   │   ├── hero-bg.jpg
+    │   │   │   └── avatars/
+    │   │   ├── icons/
+    │   │   │   ├── medical-icons/
+    │   │   │   └── ui-icons/
+    │   │   └── fonts/
+    │   │
+    │   ├── config/                 # Configuraciones
+    │   │   ├── environment.js      # Variables de entorno
+    │   │   ├── routes.js           # Rutas del sistema
+    │   │   └── permissions.js      # Configuración de permisos
+    │   │
+    │   ├── router/                 # Configuración de rutas
+    │   │   ├── AppRouter.jsx
+    │   │   ├── ProtectedRoute.jsx
+    │   │   ├── PublicRoute.jsx
+    │   │   └── routes.js
+    │   │
+    │   ├── App.jsx                 # Componente principal
+    │   ├── App.css                 # Estilos de App
+    │   ├── index.js                # Punto de entrada
+    │   └── index.css               # Estilos base
+    │
+    ├── package.json
+    ├── package-lock.json
+    ├── .env                        # Variables de entorno
+    ├── .env.example                # Ejemplo de variables
+    ├── .gitignore
+    ├── README.md
+    ├── vite.config.js              # Si usas Vite
+    └── tailwind.config.js          # Si usas Tailwind

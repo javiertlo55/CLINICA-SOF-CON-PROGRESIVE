@@ -1,0 +1,362 @@
+
+-- Tablas maestras y de configuración
+CREATE TABLE clinicas (
+    id_clinica SERIAL PRIMARY KEY,
+    nombre VARCHAR(200) NOT NULL,
+    direccion TEXT,
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    ruc VARCHAR(20),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    estado VARCHAR(10) DEFAULT 'activa' CHECK (estado IN ('activa', 'inactiva'))
+);
+
+CREATE TABLE roles (
+    id_rol SERIAL PRIMARY KEY,
+    nombre_rol VARCHAR(50) NOT NULL,
+    descripcion TEXT,
+    permisos JSONB,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+CREATE TABLE permisos (
+    id_permiso SERIAL PRIMARY KEY,
+    nombre_permiso VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    modulo VARCHAR(50), --se puede normalizar a otra tabla Modulo
+    nivel_acceso VARCHAR(20) CHECK (nivel_acceso IN ('lectura', 'escritura', 'administración'))
+);
+
+-- Tablas de gestión de personas
+CREATE TABLE usuarios (
+    id_usuario SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    nombre_completo VARCHAR(200) NOT NULL,
+    especialidad VARCHAR(100),
+    numero_colegiado VARCHAR(50),
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo')),
+    ultimo_acceso TIMESTAMP,
+    intentos_fallidos INTEGER DEFAULT 0
+);
+
+CREATE TABLE usuarios_roles (
+    id_usuario_rol SERIAL PRIMARY KEY,
+    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario),
+    id_rol INTEGER NOT NULL REFERENCES roles(id_rol),
+    fecha_asignacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_usuario_asignador INTEGER REFERENCES usuarios(id_usuario),
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+CREATE TABLE Rol_Permiso (
+    id_rol_permiso SERIAL PRIMARY KEY,
+    id_rol INT NOT NULL REFERENCES roles(id_rol) ON DELETE CASCADE,
+    id_permiso INT NOT NULL REFERENCES permisos(id_permiso) ON DELETE CASCADE,
+    fecha_asignacion TIMESTAMP DEFAULT now(),
+    estado VARCHAR(20) DEFAULT 'activo' --activo/inactivo
+);
+
+CREATE TABLE pacientes (
+    id_paciente SERIAL PRIMARY KEY,
+    id_usuario INTEGER NOT NULL REFERENCES usuarios (id_usuario),
+    ci VARCHAR(20) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    fecha_nacimiento DATE,
+    genero VARCHAR(10) CHECK (genero IN ('masculino', 'femenino', 'otro')),
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    direccion TEXT,
+    alergias TEXT,
+    enfermedades_cronicas TEXT,
+    contacto_emergencia VARCHAR(100),
+    telefono_emergencia VARCHAR(20),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+-- Tablas de gestión clínica
+
+CREATE TABLE especialidades_medicas (
+    id_especialidad SERIAL PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    estado VARCHAR(10) DEFAULT 'activa' CHECK (estado IN ('activa', 'inactiva'))
+);
+
+CREATE TABLE consultorios (
+    id_consultorio SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    nombre VARCHAR(100) NOT NULL,
+    id_especialidad INTEGER REFERENCES especialidades_medicas(id_especialidad),
+    estado VARCHAR(10) DEFAULT 'disponible' CHECK (estado IN ('disponible', 'ocupado', 'inactivo'))
+);
+
+CREATE TABLE citas (
+    id_cita SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    id_medico INTEGER NOT NULL REFERENCES usuarios(id_usuario),
+    id_consultorio INTEGER REFERENCES consultorios(id_consultorio),
+    fecha_hora TIMESTAMP NOT NULL,
+    tipo_cita VARCHAR(20) DEFAULT 'consulta' CHECK (tipo_cita IN ('consulta', 'control', 'emergencia')),
+    estado VARCHAR(20) DEFAULT 'programada' CHECK (estado IN ('programada', 'confirmada', 'completada', 'cancelada')),
+    motivo TEXT,
+    duracion_estimada INTEGER DEFAULT 30,
+    prioridad INTEGER DEFAULT 1,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE signos_vitales (
+    id_signos SERIAL PRIMARY KEY,
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    id_enfermera INTEGER REFERENCES usuarios(id_usuario),
+    fecha_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    presion_arterial VARCHAR(20),
+    frecuencia_cardiaca INTEGER,
+    frecuencia_respiratoria INTEGER,
+    temperatura DECIMAL(4,2),
+    saturacion_oxigeno INTEGER,
+    peso DECIMAL(5,2),
+    altura DECIMAL(4,2),
+    nivel_prioridad VARCHAR(10) DEFAULT 'bajo' CHECK (nivel_prioridad IN ('bajo', 'medio', 'alto', 'critico')),
+    observaciones TEXT
+);
+
+CREATE TABLE consultas_medicas (
+    id_consulta SERIAL PRIMARY KEY,
+    id_cita INTEGER UNIQUE NOT NULL REFERENCES citas(id_cita),
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    id_medico INTEGER NOT NULL REFERENCES usuarios(id_usuario),
+    fecha_hora_inicio TIMESTAMP,
+    fecha_hora_fin TIMESTAMP,
+    sintomas TEXT,
+    diagnostico TEXT,
+    tratamiento TEXT,
+    observaciones TEXT,
+    prescripciones JSONB
+);
+
+CREATE TABLE historial_medico (
+    id_historial SERIAL PRIMARY KEY,
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tipo_registro VARCHAR(20) CHECK (tipo_registro IN ('consulta', 'examen', 'procedimiento')),
+    descripcion TEXT,
+    archivos_adjuntos TEXT,
+    id_medico_responsable INTEGER REFERENCES usuarios(id_usuario)
+);
+
+-- Tablas de gestión de farmacia e inventario
+CREATE TABLE categorias_medicamentos (
+    id_categoria SERIAL PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    estado VARCHAR(10) DEFAULT 'activa' CHECK (estado IN ('activa', 'inactiva'))
+);
+
+CREATE TABLE medicamentos (
+    id_medicamento SERIAL PRIMARY KEY,
+    id_categoria INTEGER REFERENCES categorias_medicamentos(id_categoria),
+    nombre VARCHAR(200) NOT NULL,
+    descripcion TEXT,
+    principio_activo VARCHAR(100),
+    concentracion VARCHAR(50),
+    presentacion VARCHAR(50),
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+CREATE TABLE inventario (
+    id_item SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    id_medicamento INTEGER REFERENCES medicamentos(id_medicamento),
+    nombre VARCHAR(200) NOT NULL,
+    categoria VARCHAR(20) DEFAULT 'medicamento' CHECK (categoria IN ('medicamento', 'equipo', 'insumo')),
+    stock_actual INTEGER DEFAULT 0,
+    stock_minimo INTEGER DEFAULT 5,
+    precio_unitario DECIMAL(10,2) DEFAULT 0,
+    proveedor VARCHAR(200),
+    lote VARCHAR(50),
+    fecha_vencimiento DATE,
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+CREATE TABLE movimientos_inventario (
+    id_movimiento SERIAL PRIMARY KEY,
+    id_item INTEGER NOT NULL REFERENCES inventario(id_item),
+    tipo_movimiento VARCHAR(10) CHECK (tipo_movimiento IN ('entrada', 'salida', 'ajuste')),
+    cantidad INTEGER NOT NULL,
+    fecha_movimiento TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    motivo TEXT,
+    id_usuario_responsable INTEGER REFERENCES usuarios(id_usuario),
+    id_paciente INTEGER REFERENCES pacientes(id_paciente),
+    id_receta INTEGER
+);
+
+CREATE TABLE recetas_medicas (
+    id_receta SERIAL PRIMARY KEY,
+    id_consulta INTEGER NOT NULL REFERENCES consultas_medicas(id_consulta),
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    id_medico INTEGER NOT NULL REFERENCES usuarios(id_usuario),
+    fecha_emision TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    medicamentos JSONB,
+    estado VARCHAR(15) DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'dispensada', 'cancelada'))
+);
+
+CREATE TABLE Detalle_Receta (
+    id_detalle SERIAL PRIMARY KEY,
+    id_receta INT NOT NULL REFERENCES recetas_medicas(id_receta) ON DELETE CASCADE,
+    id_medicamento INT NOT NULL REFERENCES Medicamentos(id_medicamento),
+    dosis VARCHAR(100),
+    frecuencia VARCHAR(100),
+    duracion VARCHAR(100),
+    instrucciones TEXT
+);
+
+-- Tablas de gestión administrativa y financiera
+CREATE TABLE servicios (
+    id_servicio SERIAL PRIMARY KEY,
+    nombre VARCHAR(200) NOT NULL,
+    descripcion TEXT,
+    precio DECIMAL(10,2) NOT NULL,
+    id_especialidad INTEGER REFERENCES especialidades_medicas(id_especialidad),
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+CREATE TABLE facturas (
+    id_factura SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    id_paciente INTEGER NOT NULL REFERENCES pacientes(id_paciente),
+    fecha_emision TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    subtotal DECIMAL(10,2) DEFAULT 0,
+    descuentos DECIMAL(10,2) DEFAULT 0,
+    total DECIMAL(10,2) DEFAULT 0,
+    estado VARCHAR(15) DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'pagada', 'cancelada')),
+    metodo_pago VARCHAR(20) CHECK (metodo_pago IN ('efectivo', 'tarjeta', 'transferencia'))
+);
+
+CREATE TABLE detalles_factura (
+    id_detalle SERIAL PRIMARY KEY,
+    id_factura INTEGER NOT NULL REFERENCES facturas(id_factura),
+    tipo_item VARCHAR(15) CHECK (tipo_item IN ('servicio', 'medicamento')),
+    id_item INTEGER NOT NULL,
+    cantidad INTEGER DEFAULT 1,
+    precio_unitario DECIMAL(10,2),
+    subtotal DECIMAL(10,2)
+);
+
+CREATE TABLE proveedores (
+    id_proveedor SERIAL PRIMARY KEY,
+    nombre VARCHAR(200) NOT NULL,
+    contacto VARCHAR(100),
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    direccion TEXT,
+    estado VARCHAR(10) DEFAULT 'activo' CHECK (estado IN ('activo', 'inactivo'))
+);
+
+
+CREATE TABLE Compras (
+    id_compra SERIAL PRIMARY KEY,
+    id_proveedor INT NOT NULL REFERENCES proveedores(id_proveedor) ON DELETE CASCADE,
+    fecha_compra TIMESTAMP DEFAULT now(),
+    subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+    descuentos NUMERIC(12,2) NOT NULL DEFAULT 0,
+    total NUMERIC(12,2) NOT NULL DEFAULT 0,
+    estado VARCHAR(20) NOT NULL DEFAULT 'pendiente' 
+        CHECK (estado IN ('pendiente','pagada','cancelada')),
+    metodo_pago VARCHAR(50) -- ejemplo: efectivo, tarjeta, transferencia
+);
+
+CREATE TABLE Detalle_Compras (
+    id_detalle SERIAL PRIMARY KEY,
+    id_compra INT NOT NULL REFERENCES Compras(id_compra) ON DELETE CASCADE,
+    id_item INT NOT NULL REFERENCES inventario (id_item), 
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+    precio_unitario NUMERIC(12,2) NOT NULL CHECK (precio_unitario >= 0),
+    subtotal NUMERIC(12,2) GENERATED ALWAYS AS (cantidad * precio_unitario) STORED
+);
+
+
+-- Tablas de Business Intelligence e IA
+CREATE TABLE indicadores_clinicos (
+    id_indicador SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    fecha DATE NOT NULL,
+    total_pacientes_atendidos INTEGER DEFAULT 0,
+    promedio_tiempo_espera DECIMAL(5,2),
+    tasa_ocupacion_consultorios DECIMAL(5,2),
+    ingresos_diarios DECIMAL(10,2),
+    pacientes_nuevos INTEGER DEFAULT 0,
+    pacientes_recurrentes INTEGER DEFAULT 0,
+    tasa_cancelacion_citas DECIMAL(5,2),
+    eficiencia_medica DECIMAL(5,2)
+);
+
+CREATE TABLE predicciones_ia (
+    id_prediccion SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    fecha_generacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tipo_prediccion VARCHAR(20) CHECK (tipo_prediccion IN ('demanda', 'inventario', 'enfermedades')),
+    periodo_prediccion VARCHAR(20),
+    resultado JSONB,
+    confianza DECIMAL(5,4),
+    variables_utilizadas JSONB
+);
+
+
+-- Tablas de auditoría y logs
+CREATE TABLE logs_sistema (
+    id_log SERIAL PRIMARY KEY,
+    id_clinica INTEGER REFERENCES clinicas(id_clinica),
+    id_usuario INTEGER REFERENCES usuarios(id_usuario),
+    tipo_evento VARCHAR(20) CHECK (tipo_evento IN ('login', 'creacion', 'modificacion', 'eliminacion', 'error')),
+    modulo_afectado VARCHAR(50),
+    descripcion TEXT,
+    ip_address VARCHAR(45),
+    user_agent TEXT,
+    fecha_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    detalles JSONB
+);
+
+CREATE TABLE logs_accesos (
+    id_log_acceso SERIAL PRIMARY KEY,
+    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario),
+    fecha_hora_login TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_hora_logout TIMESTAMP,
+    ip_address VARCHAR(45),
+    dispositivo VARCHAR(100),
+    navegador VARCHAR(100),
+    exito BOOLEAN DEFAULT TRUE,
+    motivo_error TEXT
+);
+
+CREATE TABLE historial_cambios (
+    id_cambio SERIAL PRIMARY KEY,
+    tabla_afectada VARCHAR(50) NOT NULL,
+    id_registro_afectado INTEGER NOT NULL,
+    tipo_operacion VARCHAR(10) CHECK (tipo_operacion IN ('INSERT', 'UPDATE', 'DELETE')),
+    valores_anteriores JSONB,
+    valores_nuevos JSONB,
+    id_usuario_responsable INTEGER REFERENCES usuarios(id_usuario),
+    fecha_hora_cambio TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tablas de configuración y parámetros
+CREATE TABLE configuracion_sistema (
+    id_configuracion SERIAL PRIMARY KEY,
+    id_clinica INTEGER NOT NULL REFERENCES clinicas(id_clinica),
+    parametro VARCHAR(100) NOT NULL,
+    valor TEXT NOT NULL,
+    descripcion TEXT,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+

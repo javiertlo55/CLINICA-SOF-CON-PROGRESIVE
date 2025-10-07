@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba PWA Automatizada - ClinicSoft</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#2563eb">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2563eb;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .test-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            color: #333;
+        }
+        .status {
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .status.pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.warn { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .status.pending { background: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #2563eb;
+        }
+        
+        .recommendations {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .install-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: background 0.3s ease;
+        }
+        .install-button:hover {
+            background: #1d4ed8;
+        }
+        .install-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .offline-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+        .offline-indicator.online { background: #d4edda; color: #155724; }
+        .offline-indicator.offline { background: #f8d7da; color: #721c24; }
+        
+        .test-results {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .test-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: white;
+            border-left: 4px solid #e0e0e0;
+        }
+        
+        .test-item.pass { border-left-color: #28a745; }
+        .test-item.fail { border-left-color: #dc3545; }
+        .test-item.warn { border-left-color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">🟢 En línea</div>
+    
+    <div class="container">
+        <h1>🧪 Prueba PWA Automatizada</h1>
+        
+        <div class="test-section">
+            <div class="test-title">📊 Progreso de Pruebas</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText">Iniciando pruebas...</div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">📱 Instalación PWA</div>
+            <button class="install-button" id="installButton" style="display: none;">
+                📱 Instalar App
+            </button>
+            <button class="install-button" id="testOfflineButton">
+                📴 Probar Modo Offline
+            </button>
+            <button class="install-button" id="testNotificationButton">
+                🔔 Probar Notificación
+            </button>
+            <div id="installStatus"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🔧 Resultados de Pruebas</div>
+            <div class="test-results" id="testResults">
+                <div class="test-item pending">⏳ Ejecutando pruebas...</div>
+            </div>
+        </div>
+
+        <div class="summary" id="summary" style="display: none;">
+            <h3>📊 Resumen de Resultados</h3>
+            <div id="summaryContent"></div>
+        </div>
+
+        <div class="recommendations" id="recommendations" style="display: none;">
+            <h3>💡 Recomendaciones</h3>
+            <div id="recommendationsContent"></div>
+        </div>
+    </div>
+
+    <script src="test-pwa-automated.js"></script>
+    <script>
+        let deferredPrompt;
+        let isOffline = false;
+        let testResults = [];
+
+        // Detectar estado de conexión
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                indicator.textContent = '🟢 En línea';
+                indicator.className = 'offline-indicator online';
+                isOffline = false;
+            } else {
+                indicator.textContent = '🔴 Sin conexión';
+                indicator.className = 'offline-indicator offline';
+                isOffline = true;
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+
+        // Manejar instalación PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installButton = document.getElementById('installButton');
+            installButton.style.display = 'inline-block';
+            installButton.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response to the install prompt: ${outcome}`);
+                    deferredPrompt = null;
+                    installButton.style.display = 'none';
+                }
+            });
+        });
+
+        // Probar modo offline
+        document.getElementById('testOfflineButton').addEventListener('click', () => {
+            if (isOffline) {
+                alert('Ya estás en modo offline. Recarga la página para volver online.');
+            } else {
+                alert('Para probar el modo offline, desconecta tu internet y recarga la página.');
+            }
+        });
+
+        // Probar notificaciones
+        document.getElementById('testNotificationButton').addEventListener('click', async () => {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    new Notification('Prueba PWA', {
+                        body: '¡La PWA funciona correctamente!',
+                        icon: '/pwa-192x192.png'
+                    });
+                } else if (Notification.permission !== 'denied') {
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'granted') {
+                        new Notification('Prueba PWA', {
+                            body: '¡La PWA funciona correctamente!',
+                            icon: '/pwa-192x192.png'
+                        });
+                    }
+                }
+            }
+        });
+
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('SW registrado:', registration);
+                } catch (error) {
+                    console.error('Error al registrar SW:', error);
+                }
+            });
+        }
+
+        // Interceptar resultados de pruebas
+        const originalAddResult = PWATester.prototype.addResult;
+        PWATester.prototype.addResult = function(testName, status, message) {
+            originalAddResult.call(this, testName, status, message);
+            
+            // Actualizar UI
+            const testResults = document.getElementById('testResults');
+            const testItem = document.createElement('div');
+            testItem.className = `test-item ${status.toLowerCase()}`;
+            
+            const emoji = status === 'PASS' ? '✅' : status === 'FAIL' ? '❌' : '⚠️';
+            testItem.innerHTML = `${emoji} <strong>${testName}</strong>: ${message}`;
+            
+            testResults.appendChild(testItem);
+            testResults.scrollTop = testResults.scrollHeight;
+            
+            // Actualizar progreso
+            const totalTests = this.results.tests.length;
+            const completedTests = this.results.passed + this.results.failed + this.results.warnings;
+            const progress = (completedTests / totalTests) * 100;
+            
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `${completedTests}/${totalTests} pruebas completadas`;
+            
+            // Mostrar resumen cuando termine
+            if (completedTests === totalTests) {
+                setTimeout(() => {
+                    showSummary(this.results);
+                }, 500);
+            }
+        };
+
+        function showSummary(results) {
+            const summary = document.getElementById('summary');
+            const summaryContent = document.getElementById('summaryContent');
+            const recommendations = document.getElementById('recommendations');
+            const recommendationsContent = document.getElementById('recommendationsContent');
+            
+            const successRate = ((results.passed / results.tests.length) * 100).toFixed(1);
+            
+            summaryContent.innerHTML = `
+                <div class="status pass">✅ Pasaron: ${results.passed}</div>
+                <div class="status fail">❌ Fallaron: ${results.failed}</div>
+                <div class="status warn">⚠️ Advertencias: ${results.warnings}</div>
+                <div class="status ${successRate >= 80 ? 'pass' : successRate >= 60 ? 'warn' : 'fail'}">
+                    🎯 Tasa de éxito: ${successRate}%
+                </div>
+            `;
+            
+            // Mostrar recomendaciones
+            const failedTests = results.tests.filter(test => test.status === 'FAIL');
+            if (failedTests.length > 0) {
+                recommendationsContent.innerHTML = failedTests.map(test => 
+                    `<div class="test-item fail">🔧 <strong>${test.testName}</strong>: ${test.message}</div>`
+                ).join('');
+                recommendations.style.display = 'block';
+            }
+            
+            summary.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

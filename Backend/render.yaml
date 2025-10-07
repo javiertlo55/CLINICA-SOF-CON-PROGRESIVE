@@ -1,0 +1,40 @@
+services:
+  # PostgreSQL Database
+  - type: pserv
+    name: clinica-database
+    env: docker
+    plan: free
+    region: oregon
+    
+  # Django Backend
+  - type: web
+    name: clinica-backend
+    env: python3
+    region: oregon
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromService:
+          type: pserv
+          name: clinica-database
+          property: connectionString
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: 4
+    
+  # React Frontend
+  - type: web
+    name: clinica-frontend
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: "cd Frontend && npm ci && npm run build"
+    startCommand: "cd Frontend && npm run preview"
+    envVars:
+      - key: VITE_API_URL
+        value: https://clinica-backend.onrender.com

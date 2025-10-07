@@ -1,0 +1,36 @@
+/* Frontend/src/components/common/ChatbaseWidget.module.css */
+
+/* Si quieres personalizar la posición o apariencia del widget */
+/* Chatbase generalmente tiene su propio CSS, pero puedes agregar contenedores */
+
+.chatbotContainer {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+/* Si quieres agregar un botón personalizado para abrir/cerrar */
+.chatbotToggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: #007bff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1001;
+  border: none;
+  color: white;
+}
+
+.chatbotToggle:hover {
+  transform: scale(1.1);
+  transition: transform 0.3s ease;
+}

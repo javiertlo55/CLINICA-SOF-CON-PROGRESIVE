@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sistema-clinica-frontend
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://sistema-clinica-backend-sxm3.onrender.com
+      - key: REACT_APP_ENVIRONMENT
+        value: production

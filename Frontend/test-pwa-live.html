@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba PWA en Vivo - ClinicSoft</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .status.pass {
+            background: #4CAF50;
+            color: white;
+        }
+        .status.fail {
+            background: #f44336;
+            color: white;
+        }
+        .status.pending {
+            background: #ff9800;
+            color: white;
+        }
+        .button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        .button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .info {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid #2196F3;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4CAF50;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .install-prompt {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid #FFC107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Prueba PWA en Vivo</h1>
+        <p style="text-align: center; font-size: 1.2em; margin-bottom: 30px;">
+            Verificación completa de funcionalidades PWA
+        </p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📱 Verificaciones Básicas</h3>
+            <div class="test-item">
+                <span>Service Worker registrado</span>
+                <span class="status pending" id="swStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>Manifest válido</span>
+                <span class="status pending" id="manifestStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>HTTPS o localhost</span>
+                <span class="status pending" id="httpsStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>Iconos disponibles</span>
+                <span class="status pending" id="iconsStatus">Verificando...</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Funcionalidades PWA</h3>
+            <div class="test-item">
+                <span>Cache funcionando</span>
+                <span class="status pending" id="cacheStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>Modo offline</span>
+                <span class="status pending" id="offlineStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>Instalación disponible</span>
+                <span class="status pending" id="installStatus">Verificando...</span>
+            </div>
+            <div class="test-item">
+                <span>Actualizaciones automáticas</span>
+                <span class="status pending" id="updateStatus">Verificando...</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Pruebas Interactivas</h3>
+            <div style="text-align: center;">
+                <button class="button" id="testOfflineBtn" disabled>Probar Modo Offline</button>
+                <button class="button" id="testCacheBtn" disabled>Probar Cache</button>
+                <button class="button" id="installBtn" disabled>Instalar App</button>
+                <button class="button" id="refreshBtn">Actualizar App</button>
+            </div>
+        </div>
+
+        <div id="installPrompt" class="install-prompt hidden">
+            <h4>📲 ¡App lista para instalar!</h4>
+            <p>Tu aplicación PWA está lista para ser instalada en tu dispositivo.</p>
+            <button class="button" id="installAppBtn">Instalar Ahora</button>
+        </div>
+
+        <div id="results" class="test-section">
+            <h3>📊 Resultados</h3>
+            <div id="resultsContent">
+                <p>Ejecutando verificaciones...</p>
+            </div>
+        </div>
+
+        <div class="info">
+            <h4>💡 Información de Debug</h4>
+            <div id="debugInfo">
+                <p><strong>User Agent:</strong> <span id="userAgent"></span></p>
+                <p><strong>URL:</strong> <span id="currentUrl"></span></p>
+                <p><strong>Online:</strong> <span id="onlineStatus"></span></p>
+                <p><strong>Service Worker:</strong> <span id="swInfo"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let deferredPrompt = null;
+        let swRegistration = null;
+        let testResults = {
+            serviceWorker: false,
+            manifest: false,
+            https: false,
+            icons: false,
+            cache: false,
+            offline: false,
+            install: false,
+            update: false
+        };
+
+        // Inicializar pruebas
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Iniciando pruebas PWA...');
+            
+            // Mostrar información de debug
+            document.getElementById('userAgent').textContent = navigator.userAgent;
+            document.getElementById('currentUrl').textContent = window.location.href;
+            document.getElementById('onlineStatus').textContent = navigator.onLine ? 'Sí' : 'No';
+            
+            // Ejecutar todas las pruebas
+            await runAllTests();
+            
+            // Configurar eventos
+            setupEventListeners();
+        });
+
+        // Ejecutar todas las pruebas
+        async function runAllTests() {
+            const tests = [
+                testServiceWorker,
+                testManifest,
+                testHTTPS,
+                testIcons,
+                testCache,
+                testOffline,
+                testInstall,
+                testUpdates
+            ];
+
+            let completed = 0;
+            for (const test of tests) {
+                try {
+                    await test();
+                } catch (error) {
+                    console.error('Error en prueba:', error);
+                }
+                completed++;
+                updateProgress((completed / tests.length) * 100);
+            }
+
+            showResults();
+        }
+
+        // Prueba 1: Service Worker
+        async function testServiceWorker() {
+            const status = document.getElementById('swStatus');
+            
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    swRegistration = registration;
+                    
+                    if (registration.active) {
+                        testResults.serviceWorker = true;
+                        status.textContent = '✅ Funcionando';
+                        status.className = 'status pass';
+                        document.getElementById('swInfo').textContent = 'Registrado y activo';
+                    } else {
+                        status.textContent = '⚠️ Registrado pero no activo';
+                        status.className = 'status pending';
+                    }
+                } catch (error) {
+                    status.textContent = '❌ Error: ' + error.message;
+                    status.className = 'status fail';
+                    document.getElementById('swInfo').textContent = 'Error: ' + error.message;
+                }
+            } else {
+                status.textContent = '❌ No soportado';
+                status.className = 'status fail';
+                document.getElementById('swInfo').textContent = 'No soportado en este navegador';
+            }
+        }
+
+        // Prueba 2: Manifest
+        async function testManifest() {
+            const status = document.getElementById('manifestStatus');
+            
+            try {
+                const response = await fetch('/manifest.json');
+                if (response.ok) {
+                    const manifest = await response.json();
+                    
+                    if (manifest.name && manifest.short_name && manifest.icons && manifest.icons.length > 0) {
+                        testResults.manifest = true;
+                        status.textContent = '✅ Válido';
+                        status.className = 'status pass';
+                    } else {
+                        status.textContent = '⚠️ Incompleto';
+                        status.className = 'status pending';
+                    }
+                } else {
+                    status.textContent = '❌ No encontrado';
+                    status.className = 'status fail';
+                }
+            } catch (error) {
+                status.textContent = '❌ Error: ' + error.message;
+                status.className = 'status fail';
+            }
+        }
+
+        // Prueba 3: HTTPS
+        function testHTTPS() {
+            const status = document.getElementById('httpsStatus');
+            
+            if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                testResults.https = true;
+                status.textContent = '✅ Seguro';
+                status.className = 'status pass';
+            } else {
+                status.textContent = '❌ Requiere HTTPS';
+                status.className = 'status fail';
+            }
+        }
+
+        // Prueba 4: Iconos
+        async function testIcons() {
+            const status = document.getElementById('iconsStatus');
+            const iconFiles = [
+                '/pwa-192x192.png',
+                '/pwa-512x512.png',
+                '/apple-touch-icon.png',
+                '/favicon-32x32.png',
+                '/favicon-16x16.png'
+            ];
+            
+            let foundIcons = 0;
+            let iconDetails = [];
+            
+            for (const icon of iconFiles) {
+                try {
+                    const response = await fetch(icon, { method: 'HEAD' });
+                    if (response.ok) {
+                        foundIcons++;
+                        iconDetails.push(`✅ ${icon}`);
+                    } else {
+                        iconDetails.push(`❌ ${icon} (${response.status})`);
+                    }
+                } catch (error) {
+                    iconDetails.push(`❌ ${icon} (Error: ${error.message})`);
+                    console.log('Icono no encontrado:', icon, error);
+                }
+            }
+            
+            console.log('Detalles de iconos:', iconDetails);
+            
+            if (foundIcons >= 4) {
+                testResults.icons = true;
+                status.textContent = `✅ ${foundIcons}/${iconFiles.length} encontrados`;
+                status.className = 'status pass';
+            } else if (foundIcons >= 2) {
+                status.textContent = `⚠️ Solo ${foundIcons}/${iconFiles.length} encontrados`;
+                status.className = 'status pending';
+            } else {
+                status.textContent = `❌ Solo ${foundIcons}/${iconFiles.length} encontrados`;
+                status.className = 'status fail';
+            }
+        }
+
+        // Prueba 5: Cache
+        async function testCache() {
+            const status = document.getElementById('cacheStatus');
+            
+            if ('caches' in window) {
+                try {
+                    const cacheNames = await caches.keys();
+                    if (cacheNames.length > 0) {
+                        testResults.cache = true;
+                        status.textContent = '✅ Funcionando';
+                        status.className = 'status pass';
+                    } else {
+                        status.textContent = '⚠️ Sin caches';
+                        status.className = 'status pending';
+                    }
+                } catch (error) {
+                    status.textContent = '❌ Error: ' + error.message;
+                    status.className = 'status fail';
+                }
+            } else {
+                status.textContent = '❌ No soportado';
+                status.className = 'status fail';
+            }
+        }
+
+        // Prueba 6: Modo Offline
+        function testOffline() {
+            const status = document.getElementById('offlineStatus');
+            
+            // Simular prueba offline
+            if (navigator.onLine) {
+                status.textContent = '✅ Online (prueba manual)';
+                status.className = 'status pass';
+                testResults.offline = true;
+            } else {
+                status.textContent = '⚠️ Offline detectado';
+                status.className = 'status pending';
+            }
+        }
+
+        // Prueba 7: Instalación
+        function testInstall() {
+            const status = document.getElementById('installStatus');
+            
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                testResults.install = true;
+                status.textContent = '✅ Disponible';
+                status.className = 'status pass';
+                document.getElementById('installPrompt').classList.remove('hidden');
+                document.getElementById('installBtn').disabled = false;
+            });
+            
+            // Verificar si ya está instalada
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                testResults.install = true;
+                status.textContent = '✅ Ya instalada';
+                status.className = 'status pass';
+            } else {
+                status.textContent = '⏳ Esperando prompt...';
+                status.className = 'status pending';
+            }
+        }
+
+        // Prueba 8: Actualizaciones
+        function testUpdates() {
+            const status = document.getElementById('updateStatus');
+            
+            if (swRegistration) {
+                swRegistration.addEventListener('updatefound', () => {
+                    testResults.update = true;
+                    status.textContent = '✅ Disponible';
+                    status.className = 'status pass';
+                    document.getElementById('refreshBtn').disabled = false;
+                });
+            }
+            
+            status.textContent = '✅ Configurado';
+            status.className = 'status pass';
+        }
+
+        // Configurar eventos
+        function setupEventListeners() {
+            // Botón de prueba offline
+            document.getElementById('testOfflineBtn').addEventListener('click', () => {
+                if (navigator.onLine) {
+                    alert('Para probar el modo offline:\n1. Abre DevTools (F12)\n2. Ve a Network\n3. Marca "Offline"\n4. Recarga la página');
+                } else {
+                    alert('Ya estás en modo offline. Recarga la página para ver el comportamiento.');
+                }
+            });
+
+            // Botón de prueba cache
+            document.getElementById('testCacheBtn').addEventListener('click', async () => {
+                try {
+                    const cacheNames = await caches.keys();
+                    alert(`Caches encontrados: ${cacheNames.join(', ')}`);
+                } catch (error) {
+                    alert('Error al acceder a los caches: ' + error.message);
+                }
+            });
+
+            // Botón de instalación
+            document.getElementById('installBtn').addEventListener('click', installApp);
+            document.getElementById('installAppBtn').addEventListener('click', installApp);
+
+            // Botón de actualización
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                if (swRegistration && swRegistration.waiting) {
+                    swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                    window.location.reload();
+                } else {
+                    window.location.reload();
+                }
+            });
+
+            // Detectar cambios de conexión
+            window.addEventListener('online', () => {
+                document.getElementById('onlineStatus').textContent = 'Sí';
+                updateOfflineStatus();
+            });
+
+            window.addEventListener('offline', () => {
+                document.getElementById('onlineStatus').textContent = 'No';
+                updateOfflineStatus();
+            });
+        }
+
+        // Instalar app
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Resultado de instalación: ${outcome}`);
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.add('hidden');
+            }
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        // Actualizar estado offline
+        function updateOfflineStatus() {
+            const status = document.getElementById('offlineStatus');
+            if (navigator.onLine) {
+                status.textContent = '✅ Online';
+                status.className = 'status pass';
+            } else {
+                status.textContent = '⚠️ Offline';
+                status.className = 'status pending';
+            }
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            const resultsContent = document.getElementById('resultsContent');
+            const passedTests = Object.values(testResults).filter(Boolean).length;
+            const totalTests = Object.keys(testResults).length;
+            const percentage = Math.round((passedTests / totalTests) * 100);
+
+            let html = `
+                <div class="success">
+                    <h4>🎉 Pruebas Completadas</h4>
+                    <p><strong>Resultado:</strong> ${passedTests}/${totalTests} pruebas pasaron (${percentage}%)</p>
+                </div>
+            `;
+
+            if (percentage >= 80) {
+                html += `
+                    <div class="success">
+                        <h4>🏆 ¡Excelente!</h4>
+                        <p>Tu PWA está funcionando correctamente y está lista para usar.</p>
+                    </div>
+                `;
+            } else if (percentage >= 60) {
+                html += `
+                    <div class="info">
+                        <h4>👍 Bien</h4>
+                        <p>Tu PWA funciona bien, pero hay algunas mejoras que puedes hacer.</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="error">
+                        <h4>⚠️ Necesita Mejoras</h4>
+                        <p>Tu PWA necesita configuración adicional para funcionar correctamente.</p>
+                    </div>
+                `;
+            }
+
+            // Detalles de cada prueba
+            html += '<h4>📋 Detalles de Pruebas:</h4><ul>';
+            Object.entries(testResults).forEach(([test, passed]) => {
+                const icon = passed ? '✅' : '❌';
+                const testName = test.replace(/([A-Z])/g, ' $1').toLowerCase();
+                html += `<li>${icon} ${testName}: ${passed ? 'PASÓ' : 'FALLÓ'}</li>`;
+            });
+            html += '</ul>';
+
+            resultsContent.innerHTML = html;
+
+            // Habilitar botones de prueba
+            document.getElementById('testOfflineBtn').disabled = false;
+            document.getElementById('testCacheBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>

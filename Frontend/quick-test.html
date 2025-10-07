@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Rápida PWA</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .test { background: white; margin: 10px 0; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .pass { border-left: 4px solid #4ade80; }
+        .fail { border-left: 4px solid #ef4444; }
+        .warn { border-left: 4px solid #f59e0b; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1d4ed8; }
+        .status { font-weight: bold; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Prueba Rápida PWA</h1>
+    
+    <div class="test">
+        <h3>1. Service Worker</h3>
+        <div id="sw-status">Verificando...</div>
+        <button onclick="checkSW()">Verificar SW</button>
+    </div>
+
+    <div class="test">
+        <h3>2. Manifest</h3>
+        <div id="manifest-status">Verificando...</div>
+        <button onclick="checkManifest()">Verificar Manifest</button>
+    </div>
+
+    <div class="test">
+        <h3>3. Caché</h3>
+        <div id="cache-status">Verificando...</div>
+        <button onclick="checkCache()">Verificar Caché</button>
+    </div>
+
+    <div class="test">
+        <h3>4. Offline</h3>
+        <div id="offline-status">Verificando...</div>
+        <button onclick="checkOffline()">Probar Offline</button>
+    </div>
+
+    <div class="test">
+        <h3>5. Instalación</h3>
+        <div id="install-status">Verificando...</div>
+        <button onclick="checkInstall()">Verificar Instalación</button>
+    </div>
+
+    <div class="test">
+        <h3>6. Rendimiento</h3>
+        <div id="perf-status">Verificando...</div>
+        <button onclick="checkPerformance()">Verificar Rendimiento</button>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <button onclick="runAllTests()" style="background: #16a34a; font-size: 16px; padding: 15px 30px;">
+            🧪 Ejecutar Todas las Pruebas
+        </button>
+    </div>
+
+    <script>
+        function updateStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.className = `test ${status}`;
+            element.innerHTML = `<div class="status ${status}">${status.toUpperCase()}</div><div>${message}</div>`;
+        }
+
+        async function checkSW() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    if (registration) {
+                        updateStatus('sw-status', 'pass', '✅ Service Worker registrado y activo');
+                    } else {
+                        updateStatus('sw-status', 'fail', '❌ Service Worker no registrado');
+                    }
+                } else {
+                    updateStatus('sw-status', 'fail', '❌ Service Worker no soportado');
+                }
+            } catch (error) {
+                updateStatus('sw-status', 'fail', `❌ Error: ${error.message}`);
+            }
+        }
+
+        async function checkManifest() {
+            try {
+                const response = await fetch('/manifest.json');
+                if (response.ok) {
+                    const manifest = await response.json();
+                    const hasRequired = manifest.name && manifest.short_name && manifest.icons;
+                    if (hasRequired) {
+                        updateStatus('manifest-status', 'pass', '✅ Manifest válido y completo');
+                    } else {
+                        updateStatus('manifest-status', 'warn', '⚠️ Manifest incompleto');
+                    }
+                } else {
+                    updateStatus('manifest-status', 'fail', '❌ No se puede cargar manifest');
+                }
+            } catch (error) {
+                updateStatus('manifest-status', 'fail', `❌ Error: ${error.message}`);
+            }
+        }
+
+        async function checkCache() {
+            try {
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    if (cacheNames.length > 0) {
+                        updateStatus('cache-status', 'pass', `✅ ${cacheNames.length} caches disponibles`);
+                    } else {
+                        updateStatus('cache-status', 'warn', '⚠️ No hay caches creados');
+                    }
+                } else {
+                    updateStatus('cache-status', 'fail', '❌ Cache API no soportada');
+                }
+            } catch (error) {
+                updateStatus('cache-status', 'fail', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function checkOffline() {
+            if (navigator.onLine) {
+                updateStatus('offline-status', 'warn', '⚠️ Online - Simula offline en DevTools > Network');
+            } else {
+                updateStatus('offline-status', 'pass', '✅ Modo offline detectado');
+            }
+        }
+
+        function checkInstall() {
+            const manifestLink = document.querySelector('link[rel="manifest"]');
+            const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            
+            const score = [manifestLink, appleIcon, themeColor].filter(Boolean).length;
+            
+            if (score >= 2) {
+                updateStatus('install-status', 'pass', `✅ ${score}/3 criterios de instalación cumplidos`);
+            } else {
+                updateStatus('install-status', 'warn', `⚠️ Solo ${score}/3 criterios cumplidos`);
+            }
+        }
+
+        function checkPerformance() {
+            try {
+                const navigation = performance.getEntriesByType('navigation')[0];
+                const loadTime = navigation ? navigation.loadEventEnd - navigation.navigationStart : 0;
+                
+                if (loadTime < 3000) {
+                    updateStatus('perf-status', 'pass', `✅ Carga rápida: ${loadTime}ms`);
+                } else {
+                    updateStatus('perf-status', 'warn', `⚠️ Carga lenta: ${loadTime}ms`);
+                }
+            } catch (error) {
+                updateStatus('perf-status', 'fail', `❌ Error: ${error.message}`);
+            }
+        }
+
+        async function runAllTests() {
+            console.log('🧪 Ejecutando todas las pruebas...');
+            await checkSW();
+            await checkManifest();
+            await checkCache();
+            checkOffline();
+            checkInstall();
+            checkPerformance();
+            console.log('✅ Pruebas completadas');
+        }
+
+        // Ejecutar pruebas al cargar
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 1000);
+        });
+    </script>
+</body>
+</html>

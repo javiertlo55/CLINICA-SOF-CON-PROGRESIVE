@@ -1,0 +1,212 @@
+Backend/
+├── manage.py
+├── requirements.txt
+├── .env
+├── .gitignore
+├── README.md
+├── docker-compose.yml
+├── Dockerfile
+│
+├── config/                          # Configuración principal del proyecto
+│   ├── __init__.py
+│   ├── settings/
+│   │   ├── __init__.py
+│   │   ├── base.py                  # Configuraciones base
+│   │   ├── development.py           # Configuraciones de desarrollo
+│   │   ├── production.py            # Configuraciones de producción
+│   │   └── testing.py               # Configuraciones para testing
+│   ├── urls.py                      # URLs principales
+│   ├── wsgi.py
+│   └── asgi.py
+│
+├── apps/                            # Todas las aplicaciones Django
+│   ├── __init__.py
+│   │
+│   ├── core/                        # Configuración base y utilidades
+│   │   ├── __init__.py
+│   │   ├── models.py                # Modelos base abstractos
+│   │   ├── permissions.py           # Permisos personalizados
+│   │   ├── pagination.py            # Paginación personalizada
+│   │   ├── exceptions.py            # Excepciones personalizadas
+│   │   ├── utils.py                 # Utilidades generales
+│   │   └── middleware.py            # Middlewares personalizados
+│   │
+│   ├── authentication/              # Gestión de usuarios y autenticación
+│   │   ├── __init__.py
+│   │   ├── models.py                # Usuario, Rol, Permiso
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── permissions.py
+│   │   ├── admin.py
+│   │   ├── managers.py              # Custom user manager
+│   │   └── migrations/
+│   │
+│   ├── clinicas/                    # Gestión de clínicas
+│   │   ├── __init__.py
+│   │   ├── models.py                # Clinica, Especialidad, Consultorio
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── migrations/
+│   │
+│   ├── pacientes/                   # Gestión de pacientes
+│   │   ├── __init__.py
+│   │   ├── models.py                # Paciente, HistorialMedico
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── migrations/
+│   │
+│   ├── citas/                       # Sistema de citas médicas
+│   │   ├── __init__.py
+│   │   ├── models.py                # Cita, ConsultaMedica
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── tasks.py                 # Tareas de Celery (recordatorios)
+│   │   └── migrations/
+│   │
+│   ├── signos_vitales/              # Gestión de signos vitales
+│   │   ├── __init__.py
+│   │   ├── models.py                # SignosVitales
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── migrations/
+│   │
+│   ├── farmacia/                    # Sistema de farmacia e inventario
+│   │   ├── __init__.py
+│   │   ├── models.py                # Medicamento, Inventario, RecetaMedica
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── tasks.py                 # Alertas de stock bajo
+│   │   └── migrations/
+│   │
+│   ├── facturacion/                 # Sistema de facturación
+│   │   ├── __init__.py
+│   │   ├── models.py                # Factura, DetalleFactura, Servicio
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── utils.py                 # Cálculos de facturación
+│   │   └── migrations/
+│   │
+│   ├── compras/                     # Sistema de compras y proveedores
+│   │   ├── __init__.py
+│   │   ├── models.py                # Proveedor, Compra, DetalleCompra
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── migrations/
+│   │
+│   ├── reportes/                    # Business Intelligence y reportes
+│   │   ├── __init__.py
+│   │   ├── models.py                # IndicadorClinico, PrediccionIA
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── generators.py            # Generadores de reportes
+│   │   ├── ai_models.py             # Modelos de IA/ML
+│   │   └── migrations/
+│   │
+│   ├── auditoria/                   # Sistema de auditoría
+│   │   ├── __init__.py
+│   │   ├── models.py                # LogsSistema, LogsAccesos, HistorialCambios
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── signals.py               # Señales para logging automático
+│   │   └── migrations/
+│   │
+│   └── configuracion/               # Configuraciones del sistema
+│       ├── __init__.py
+│       ├── models.py                # ConfiguracionSistema
+│       ├── serializers.py
+│       ├── views.py
+│       ├── urls.py
+│       ├── admin.py
+│       └── migrations/
+│
+├── static/                          # Archivos estáticos
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── media/                           # Archivos de usuario
+│   ├── documents/
+│   ├── images/
+│   └── reports/
+│
+├── templates/                       # Templates (si usas algún template)
+│   └── admin/
+│
+├── tests/                           # Tests del proyecto
+│   ├── __init__.py
+│   ├── test_authentication.py
+│   ├── test_pacientes.py
+│   ├── test_citas.py
+│   └── fixtures/
+│
+├── scripts/                         # Scripts utilitarios
+│   ├── __init__.py
+│   ├── populate_db.py              # Poblar base de datos con datos de prueba
+│   ├── backup_db.py                # Respaldo de base de datos
+│   └── migrate_data.py             # Migración de datos
+│
+└── docs/                           # Documentación
+    ├── api/                        # Documentación de API
+    ├── deployment/                 # Guías de deployment
+    └── architecture.md             # Arquitectura del sistema
+
+
+
+superusuario
+>>> clinica = Clinica.objects.get(id=1)
+>>> user = Usuario.objects.create_superuser(
+...     username='admin',
+...     email='admin@gmail.com',
+...     password='AdminSecure123!',  # Contraseña segura
+...     nombre_completo='Administrador del Sistema',
+...     id_clinica=clinica  # ← Pasar la INSTANCIA, no el ID
+... )
+>>> print(f"✅ Superusuario creado: {user.username}")
+✅ Superusuario creado: admin
+>>>
+
+segundo usuario:
+{
+  "username": "juanperez",
+  "email": "juan.perez@email.com",
+  "nombre_completo": "Juan Pérez García",
+  "id_clinica":1,
+  "telefono": "1234567890",
+  "especialidad": "Cardiología",
+  "numero_colegiado": "COL12345",
+  "password": "PasswordSeguro123",
+  "password_confirm": "PasswordSeguro123",
+  "is_active": true
+}
+
+
+en shell por si se desactiva el superuser:
+
+
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
+user = User.objects.get(username="admin")
+user.is_active = True
+user.estado = "activo"   # si tu modelo también controla ese campo
+user.intentos_fallidos = 0  # opcional, resetear intentos
+user.save()
